@@ -1,0 +1,50 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: oss-digest-backend
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:oss_digest}
+    username: ${POSTGRES_USER:oss_digest}
+    password: ${POSTGRES_PASSWORD:oss_digest}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  http:
+    client:
+      connect-timeout: 10s
+      read-timeout: 30s
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:placeholder-client-id}
+            client-secret: ${GITHUB_CLIENT_SECRET:placeholder-client-secret}
+            redirect-uri: ${GITHUB_REDIRECT_URI:{baseUrl}/{action}/oauth2/code/{registrationId}}
+            scope:
+              - read:user
+              - user:email
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  jwt-secret: ${JWT_SECRET:}
+  resend:
+    api-key: ${RESEND_API_KEY:}
+    from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-2.5-flash}
+
+logging:
+  level:
+    com.ossdigest: ${LOG_LEVEL:INFO}
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{requestId:-}%X{jobRunId:-}] %logger{36} - %msg%n"
